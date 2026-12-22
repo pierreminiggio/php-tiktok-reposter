@@ -217,6 +217,29 @@ class ChannelReposterTest extends TestCase
         self::assertSame(['No linked channels'], $this->logs);
     }
 
+    public function testUnpostableVideosAreSkipped(): void
+    {
+        $this->db->rawExec('CREATE TABLE unpostable (id INTEGER PRIMARY KEY, tiktok_id INT)');
+        $this->db->rawExec('INSERT INTO unpostable (tiktok_id) VALUES (100)');
+        $this->schema->unpostableTable = 'unpostable';
+        $publisher = $this->publisher();
+
+        // Before the first post of a channel, and after it.
+        $this->reposter($publisher)->run();
+        $this->reposter($publisher)->run();
+
+        self::assertSame(
+            ['first B https://cache.test/101.mp4', 'second C https://cache.test/200.mp4'],
+            $publisher->published
+        );
+    }
+
+    public function testTheUnpostableTableNameIsChecked(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        new RepostSchema('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j; DROP');
+    }
+
     public function testSchemaNamesAreChecked(): void
     {
         $this->expectException(\InvalidArgumentException::class);

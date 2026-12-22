@@ -26,10 +26,10 @@ class NonPostedVideoRepository
         );
         $postedIds = array_map(static fn (array $row): int => (int) $row['id'], $posted);
 
+        $conditions = ['t.account_id = :account_id'];
         $query = $this->fetcher
             ->createQuery('tiktok_video as t')
             ->select('t.id, t.legend, t.tiktok_url as url')
-            ->where('t.account_id = :account_id' . ($postedIds ? ' AND v.id IS NULL' : ''))
             ->limit(1);
 
         if ($postedIds) {
@@ -37,7 +37,15 @@ class NonPostedVideoRepository
                 $this->schema->pivotTable . ' as v',
                 't.id = v.tiktok_id AND v.' . $this->schema->pivotPostColumn . ' IN (' . implode(', ', $postedIds) . ')'
             );
+            $conditions[] = 'v.id IS NULL';
         }
+
+        if ($this->schema->unpostableTable !== null) {
+            $query->join($this->schema->unpostableTable . ' as u', 't.id = u.tiktok_id');
+            $conditions[] = 'u.id IS NULL';
+        }
+
+        $query->where(implode(' AND ', $conditions));
 
         return array_map(static fn (array $row): Video => new Video(
             (int) $row['id'],
