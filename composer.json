@@ -1,0 +1,40 @@
+{
+    "name": "pierreminiggio/tiktok-reposter",
+    "description": "What the projects that repost TikTok videos elsewhere share: linked channels, next video to post, public video URL, bookkeeping",
+    "type": "library",
+    "authors": [
+        {
+            "name": "Pierre MINIGGIO",
+            "email": "pierre@miniggiodev.fr"
+        }
+    ],
+    "require": {
+        "php": ">=8.0.0",
+        "pierreminiggio/database-connection": "^1.2",
+        "pierreminiggio/database-fetcher": "^1.0",
+        "pierreminiggio/multi-sources-tiktok-downloader": "^3.0",
+        "pierreminiggio/video-render-for-tiktok-video-checker": "^2.0"
+    },
+    "require-dev": {
+        "ext-pdo_sqlite": "*",
+        "phpunit/phpunit": "^9.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "PierreMiniggio\\TiktokReposter\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "PierreMiniggio\\TiktokReposterTest\\": "tests/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.0.6"
+        }
+    },
+    "scripts": {
+        "test": "phpunit tests/"
+    }
+}
